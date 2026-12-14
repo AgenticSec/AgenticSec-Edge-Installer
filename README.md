@@ -44,6 +44,28 @@ The installer needs HTTPS outbound access to:
 In a proxy environment the Docker daemon needs its own proxy configuration;
 shell-level proxy variables do not apply to image pulls.
 
+## AppArmor host preparation
+
+New installations prepare the versioned Operator AppArmor policy before starting
+the Supervisor. Hosts without Docker AppArmor require no policy change.
+
+For existing installations, run the following once on the Linux Docker daemon
+host before enabling a Supervisor version that declares a host policy:
+
+```sh
+sudo sh prepare-host-policy.sh SUPERVISOR_IMAGE
+```
+
+Use the Supervisor image that will be deployed. This installs the host policy and
+updates the pre-upgrade preparation hook without restarting existing services or
+containers. It requires `apparmor_parser` and systemd on AppArmor-enabled hosts.
+The policy is loaded automatically after reboot; ordinary builds and development
+starts do not require repeating this command. Future upgrades prepare their
+declared policy before changing the active image. If preparation fails, the old
+image remains selected. The Docker default policy is never replaced or disabled.
+
+Legacy images without a policy declaration retain their existing behavior.
+
 ## Uninstallation
 
 ```bash

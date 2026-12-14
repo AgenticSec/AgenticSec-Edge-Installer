@@ -11,7 +11,8 @@ TESTS_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(cd "$TESTS_DIR/.." && pwd)
 cd "$REPO_ROOT"
 
-SCRIPTS="install.sh setup.sh uninstall.sh
+SCRIPTS="install.sh setup.sh uninstall.sh prepare-host-policy.sh
+templates/agenticsec-prepare-operator-apparmor.sh
 templates/agenticsec-log-cleanup.sh
 templates/agenticsec-supervisor-check-upgrade.sh
 tests/bootstrap.sh
@@ -20,6 +21,7 @@ tests/docker-stub.sh
 tests/systemctl-stub.sh
 tests/lint.sh
 tests/run.sh"
+SCRIPTS="$SCRIPTS tests/host-policy.sh tests/upgrade-policy-case.sh"
 
 status=0
 
