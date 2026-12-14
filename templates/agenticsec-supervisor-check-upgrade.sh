@@ -91,6 +91,15 @@ fi
 
 log_info "Image pulled successfully"
 
+if ! /usr/local/bin/agenticsec-prepare-operator-apparmor.sh "$FULL_IMAGE_NAME"; then
+    log_error "Host policy preparation failed; keeping current Supervisor: $IMAGE_TAG"
+    TMP_FILE=$(mktemp)
+    cat "$STATE_FILE" | jq_exec '.target_image_tag = null' > "$TMP_FILE"
+    mv "$TMP_FILE" "$STATE_FILE"
+    chmod 600 "$STATE_FILE"
+    exit 0
+fi
+
 # Update state.json: image_tag = target_image_tag, target_image_tag = null
 log_info "Updating state.json..."
 TMP_FILE=$(mktemp)

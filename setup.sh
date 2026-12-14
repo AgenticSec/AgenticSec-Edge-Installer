@@ -454,6 +454,15 @@ if ! run_with_timeout "$PULL_TIMEOUT_SEC" docker pull "$SUPERVISOR_IMAGE"; then
 fi
 log_info "✓ Image pulled successfully"
 
+# Prepare host confinement before selecting or starting the new Supervisor.
+install -m 0755 "$SCRIPT_DIR/templates/agenticsec-prepare-operator-apparmor.sh" \
+    /usr/local/bin/agenticsec-prepare-operator-apparmor.sh
+if ! /usr/local/bin/agenticsec-prepare-operator-apparmor.sh "$SUPERVISOR_IMAGE"; then
+    log_error "Operator AppArmor host policy setup failed"
+    cleanup_on_error
+    exit 1
+fi
+
 # 7. state.jsonのimage_tagを更新
 log_info "Updating supervisor state with image tag..."
 IMAGE_TAG="$SUPERVISOR_VERSION"  # バージョン文字列をそのまま使用（例: edge-v1.0.0）

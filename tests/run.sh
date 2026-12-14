@@ -10,6 +10,7 @@ set -eu
 
 TESTS_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(cd "$TESTS_DIR/.." && pwd)
+sh "$TESTS_DIR/host-policy.sh"
 
 BASE_IMAGE="${BASE_IMAGE:-ubuntu:22.04}"
 IMAGE_TAG="agenticsec-edge-installer-tests"
@@ -42,6 +43,10 @@ done
 
 echo "== building test image ($BASE_IMAGE)"
 docker build -q --build-arg "BASE=$BASE_IMAGE" -t "$IMAGE_TAG" "$TESTS_DIR" > /dev/null
+for policy_exit in 0 1; do
+    docker run --rm --network none -e "POLICY_EXIT=$policy_exit" -v "$REPO_ROOT:/src:ro" \
+        "$IMAGE_TAG" sh /src/tests/upgrade-policy-case.sh
+done
 
 # --- 端末を必要としないケース -----------------------------------------------
 
